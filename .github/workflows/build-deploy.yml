@@ -64,7 +64,11 @@ jobs:
     - name: Stop application
       run: |
         echo "Stopping application"
-        sudo systemctl stop habits
+        if systemctl list-unit-files habits.service --no-legend | grep -q habits; then
+          sudo systemctl stop habits
+        else
+          echo "habits.service not installed yet on this machine - nothing to stop"
+        fi
 
     - name: Copy Jar to /opt/PT.Habits
       run: |
@@ -78,7 +82,25 @@ jobs:
         sudo mkdir -p /opt/PT.Habits
         sudo cp "$JAR" /opt/PT.Habits/
 
+    # First deploy on a fresh machine: install the systemd unit from the repo.
+    # The env file (/etc/default/habits) holds secrets and must be created by hand;
+    # see deploy/habits.env.example.
+    - name: Install systemd service (if missing)
+      run: |
+        if [ ! -f /etc/systemd/system/habits.service ]; then
+          echo "Installing habits.service"
+          sudo cp deploy/habits.service /etc/systemd/system/habits.service
+          sudo systemctl daemon-reload
+          sudo systemctl enable habits
+        fi
+        if [ ! -f /etc/default/habits ]; then
+          echo "::error::/etc/default/habits is missing on $(hostname). Create it from deploy/habits.env.example (SPRING_DATASOURCE_PASSWORD, SERVER_PORT)."
+          exit 1
+        fi
+
     - name: Start application
       run: |
         echo "Starting application"
         sudo systemctl start habits
+        sleep 5
+        sudo systemctl is-active habits || { sudo systemctl status habits --no-pager; exit 1; }
