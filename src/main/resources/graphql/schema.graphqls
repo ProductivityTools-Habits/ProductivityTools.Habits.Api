@@ -10,6 +10,7 @@ type Query {
 type Mutation {
   saveHabit(habitInput: HabitInput!): Boolean
   deleteHabit(id: Int!): Boolean
+  reorderHabits(ids: [Int!]!): Boolean
   completeExecution(id: Int!, date: String!): Boolean
   skipExecution(id: Int!, date: String!): Boolean
   resetExecution(id: Int!, date: String!): Boolean
@@ -37,6 +38,7 @@ type Habit {
   name: String
   shortName: String
   createdAt: String
+  sortOrder: Int
 }
 
 type Execution {

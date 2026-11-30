@@ -19,6 +19,9 @@ Run
 ```
 .\gradlew.bat wrapper
 .\gradlew.bat bootrun
+
+ SPRING_DATASOURCE_PASSWORD="haslo" ./gradlew bootRun
+
 ```
 
 

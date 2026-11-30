@@ -26,6 +26,9 @@ public class Habit {
     /** Day the habit was created; used to distinguish "not done" from "did not exist yet". */
     @Column(name = "createdat", nullable = false)
     private LocalDate createdAt;
+    /** Position on the habits list; lower values are shown first. */
+    @Column(name = "sortorder", nullable = false)
+    private Integer sortOrder = 0;
 
     public Habit(String name, String shortName) {
         this.name = name;
@@ -68,5 +71,13 @@ public class Habit {
 
     public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Integer getSortOrder() {
+        return sortOrder;
+    }
+
+    public void setSortOrder(Integer sortOrder) {
+        this.sortOrder = sortOrder;
     }
 }

@@ -48,4 +48,9 @@ public class HabitController {
         var r = this.habitService.deleteHabit(id);
         return r;
     }
+
+    @MutationMapping
+    public boolean reorderHabits(@Argument("ids") List<Integer> ids) {
+        return this.habitService.reorderHabits(ids);
+    }
 }
