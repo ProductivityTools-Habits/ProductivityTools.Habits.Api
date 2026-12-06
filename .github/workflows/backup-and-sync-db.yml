@@ -4,7 +4,7 @@ name: Backup and Sync Database
 # then restore it on the SECONDARY home server. Same pattern as Journal.Api.
 #
 # >>> PRIMARY_HOST / SECONDARY_HOST below are the ONLY place that decides which machine
-# >>> is production. Primary = the server behind https://habit.productivitytools.top
+# >>> is production. Primary = the server behind https://habit-api.productivitytools.top
 # >>> (check the chip in the web app's top bar or GET /debug/servername).
 # >>> If you ever move DNS/port-forwarding to the other machine, swap these two values first.
 
@@ -40,7 +40,7 @@ env:
   GCS_OBJECT: 'pthabits.sql.gz'
   DB_NAME: 'habits'
   SERVICE_NAME: 'habits'
-  PUBLIC_API_URL: 'https://habit.productivitytools.top'
+  PUBLIC_API_URL: 'https://habit-api.productivitytools.top'
   INSTALL_DIR: '/opt/habits-db-backup'
 
 jobs:

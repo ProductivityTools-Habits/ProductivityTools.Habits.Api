@@ -14,7 +14,7 @@ set -euo pipefail
 #   GCS_OBJECT          (default pthabits.sql.gz)
 #   DB_NAME             (default habits)
 #   SERVICE_NAME        (default habits)
-#   PUBLIC_API_URL      (default https://habit.productivitytools.top)
+#   PUBLIC_API_URL      (default https://habit-api.productivitytools.top)
 #   GCP_KEY_FILE        - path to the reader service-account JSON (otherwise resolved below)
 #   PYTHON_BIN          (default: python3 from /opt/habits-db-backup/.venv if present)
 
@@ -22,7 +22,7 @@ GCS_BUCKET="${GCS_BUCKET:-pwujczyk-pt-db-backup}"
 GCS_OBJECT="${GCS_OBJECT:-pthabits.sql.gz}"
 DB_NAME="${DB_NAME:-habits}"
 SERVICE_NAME="${SERVICE_NAME:-habits}"
-PUBLIC_API_URL="${PUBLIC_API_URL:-https://habit.productivitytools.top}"
+PUBLIC_API_URL="${PUBLIC_API_URL:-https://habit-api.productivitytools.top}"
 EXPECTED_HOSTNAME="${EXPECTED_HOSTNAME:-}"
 FORBIDDEN_HOSTNAME="${FORBIDDEN_HOSTNAME:-}"
 KEY_FILENAME="PT-pwujczyk-pt-db-backup-reader.json"

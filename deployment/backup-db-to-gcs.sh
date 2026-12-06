@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Dumps the local PostgreSQL "habits" database and uploads it to Google Cloud Storage.
-# Runs ONLY on the PRIMARY home server (the one behind habit.productivitytools.top).
+# Runs ONLY on the PRIMARY home server (the one behind habit-api.productivitytools.top).
 #
 # Required env (set by the GitHub Actions workflow):
 #   EXPECTED_HOSTNAME  - hostname this script is allowed to run on (primary)

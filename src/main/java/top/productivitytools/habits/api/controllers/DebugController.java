@@ -19,7 +19,7 @@ public class DebugController {
 
     /**
      * Returns the OS hostname of the machine serving this request.
-     * Used to tell which home server (primary/secondary) is behind habit.productivitytools.top,
+     * Used to tell which home server (primary/secondary) is behind habit-api.productivitytools.top,
      * and as a safety guard by the backup/restore scripts.
      */
     @GetMapping("/servername")

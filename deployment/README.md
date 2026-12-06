@@ -4,11 +4,11 @@ Daily `pg_dump` of the PostgreSQL database `habits` on the **primary** home serv
 
 ## Which machine is primary?
 
-**Primary = the machine that serves `https://habit.productivitytools.top`** (router port-forward / reverse proxy points at it). Secondary runs the same app + DB but receives no traffic, so it is safe to overwrite every night.
+**Primary = the machine that serves `https://habit-api.productivitytools.top`** (router port-forward / reverse proxy points at it). Secondary runs the same app + DB but receives no traffic, so it is safe to overwrite every night.
 
 How to check:
 - open the web app – the grey chip next to your e-mail in the top bar shows the API hostname, or
-- `curl -s https://habit.productivitytools.top/debug/servername` and compare with `hostname` on each server.
+- `curl -s https://habit-api.productivitytools.top/debug/servername` and compare with `hostname` on each server.
 
 The decision is recorded **only** in the workflow:
 
