@@ -1,17 +1,14 @@
 [Unit]
 Description=ProductivityTools Habits API (Spring Boot)
-After=network.target
+After=network.target postgresql.service
 
 [Service]
 Type=simple
-User=springuser
-Group=springuser
-# springuser must be in the "homeconfig" group to read /opt/Home.Configuration (deploy workflow does this).
-SupplementaryGroups=homeconfig
+# __USER__ is replaced by the deploy workflow with the runner's user, so the app can read
+# ~/github/Home.Configuration/ProductivityTools.Habits.Api.properties (DB password, port).
+User=__USER__
+Group=__USER__
 WorkingDirectory=/opt/PT.Habits
-# Runtime config (DB password, port) is imported by the app from
-# /opt/Home.Configuration/ProductivityTools.Habits.Api.properties (synced from the Home.Configuration repo).
-Environment=HOME_CONFIGURATION_DIR=/opt/Home.Configuration
 ExecStart=/usr/bin/java -jar /opt/PT.Habits/habits.api-0.0.1-SNAPSHOT.jar
 Restart=on-failure
 RestartSec=5

@@ -152,13 +152,13 @@ chmod +x gradlew
 ./gradlew clean build
 ```
 
-Runtime configuration (DB password, port) is **not** kept on the machine by hand. The API imports
-`/opt/Home.Configuration/ProductivityTools.Habits.Api.properties`, which the deploy workflow syncs from the
-private `Home.Configuration` repo (same pattern as Journal). To run the jar locally against that config:
+Runtime configuration (DB password, port) comes from `~/github/Home.Configuration/ProductivityTools.Habits.Api.properties`
+(local clone of the private Home.Configuration repo, same as Journal). If the file exists the app just works:
 
 ```
-HOME_CONFIGURATION_DIR=~/github/Home.Configuration java -jar habits.api-0.0.1-SNAPSHOT.jar
+java -jar habits.api-0.0.1-SNAPSHOT.jar
 ```
+Clone elsewhere? Set `HOME_CONFIGURATION_DIR=/path/to/Home.Configuration`.
 
 enable jenkins tu run command without sudo
 ```

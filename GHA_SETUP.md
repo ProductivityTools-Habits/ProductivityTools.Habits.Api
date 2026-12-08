@@ -27,10 +27,8 @@ gha-runner ALL=(ALL) NOPASSWD: /usr/bin/systemctl stop habits, /usr/bin/systemct
 
 ### 3. Runtime configuration (Home.Configuration)
 
-Secrets are not created on the server by hand. The workflow checks out the private
-`Home-Repositories/Home.Configuration` repo (using `secrets.PAT_TOKEN`) and syncs it to
-`/opt/Home.Configuration` (owner `root:homeconfig`, mode 750/640). The API imports
-`/opt/Home.Configuration/ProductivityTools.Habits.Api.properties` via `spring.config.import`:
+The API reads `~/github/Home.Configuration/ProductivityTools.Habits.Api.properties`
+(a local clone of the private `Home-Repositories/Home.Configuration` repo, like Journal):
 
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/habits
@@ -39,10 +37,11 @@ spring.datasource.password=...
 server.port=9003
 ```
 
-`springuser` (the service account from `deploy/habits.service`) is added to the `homeconfig` group so it can read the file.
-`GET /debug/config` shows which file was loaded (no secrets).
+On each server clone the repo once as the runner's user (`git clone git@github.com:Home-Repositories/Home.Configuration.git ~/github/Home.Configuration`).
+The deploy workflow runs `git pull` there before every deploy (and clones it with `PAT_TOKEN` if missing).
+The systemd service runs as the same user, so no extra permissions are needed. `GET /debug/config` shows which file was loaded (no secrets).
 
 ### 4. Sudo rules the runner needs
 
-The deploy steps use `sudo` for: `systemctl`, `rsync`/`mkdir`/`chown`/`chmod`/`find` under `/opt`, `groupadd`, `useradd`, `usermod`, `cp`, `cmp`, `sed`, `journalctl`.
-Simplest: `gha-runner ALL=(ALL) NOPASSWD: ALL` in `/etc/sudoers.d/gha-runner` (home server, single user).
+`systemctl stop/start/enable/daemon-reload habits`, `cp` to `/etc/systemd/system` and `/opt/PT.Habits`, `chown`, `journalctl`.
+Simplest on a single-user home server: `<runner-user> ALL=(ALL) NOPASSWD: ALL` in `/etc/sudoers.d/gha-runner`.

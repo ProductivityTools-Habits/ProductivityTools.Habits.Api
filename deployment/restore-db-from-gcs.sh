@@ -144,7 +144,7 @@ SERVICE_STOPPED=0
 
 # Smoke check: the local API should come back and answer with this hostname.
 for i in $(seq 1 20); do
-  PORT="$(sudo sed -n 's/^server\.port=//p' /opt/Home.Configuration/ProductivityTools.Habits.Api.properties 2>/dev/null | tr -d '[:space:]' | tail -1)"
+  PORT="$(sed -n 's/^server\.port=//p' "$HOME/github/Home.Configuration/ProductivityTools.Habits.Api.properties" 2>/dev/null | tr -d '[:space:]' | tail -1)"
   if curl -fsS --max-time 3 "http://localhost:${PORT:-8080}/debug/servername" >/dev/null 2>&1; then
     echo "Local API is up on port ${PORT:-8080}."
     break

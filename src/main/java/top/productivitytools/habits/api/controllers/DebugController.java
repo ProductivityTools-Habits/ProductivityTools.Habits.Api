@@ -35,7 +35,8 @@ public class DebugController {
     /** Where the runtime configuration comes from (Home.Configuration sync) – no secrets. */
     @GetMapping("/config")
     public Map<String, String> config() {
-        String dir = System.getenv().getOrDefault("HOME_CONFIGURATION_DIR", "/opt/Home.Configuration");
+        String dir = System.getenv().getOrDefault("HOME_CONFIGURATION_DIR",
+                System.getProperty("user.home") + "/github/Home.Configuration");
         java.io.File file = new java.io.File(dir, "ProductivityTools.Habits.Api.properties");
         return Map.of(
                 "serverName", resolveHostName(),
