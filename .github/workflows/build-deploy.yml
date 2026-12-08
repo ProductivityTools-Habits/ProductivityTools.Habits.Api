@@ -53,15 +53,25 @@ jobs:
     - name: Sync Home.Configuration to /opt/Home.Configuration
       run: |
         set -euo pipefail
+        if ! sudo -n true 2>/dev/null; then
+          echo "::error::$(whoami) on $(hostname) cannot sudo without a password. Add to /etc/sudoers.d/gha-runner:  $(whoami) ALL=(ALL) NOPASSWD: ALL"
+          exit 1
+        fi
         TARGET=/opt/Home.Configuration
         sudo getent group homeconfig >/dev/null || sudo groupadd --system homeconfig
-        sudo mkdir -p "$TARGET"
-        sudo rsync -a --delete --exclude '.git' home-configuration/ "$TARGET"/
-        sudo chown -R root:homeconfig "$TARGET"
-        sudo find "$TARGET" -type d -exec chmod 750 {} +
-        sudo find "$TARGET" -type f -exec chmod 640 {} +
+        sudo rm -rf "$TARGET.new"
+        sudo mkdir -p "$TARGET.new"
+        sudo cp -a home-configuration/. "$TARGET.new"/
+        sudo rm -rf "$TARGET.new/.git"
+        sudo chown -R root:homeconfig "$TARGET.new"
+        sudo find "$TARGET.new" -type d -exec chmod 750 {} +
+        sudo find "$TARGET.new" -type f -exec chmod 640 {} +
+        sudo rm -rf "$TARGET.old"
+        if [ -d "$TARGET" ]; then sudo mv "$TARGET" "$TARGET.old"; fi
+        sudo mv "$TARGET.new" "$TARGET"
+        sudo rm -rf "$TARGET.old"
         CFG="$TARGET/ProductivityTools.Habits.Api.properties"
-        if [ ! -f "$CFG" ]; then
+        if ! sudo test -f "$CFG"; then
           echo "::error::$CFG not found - add ProductivityTools.Habits.Api.properties to the Home.Configuration repo."
           exit 1
         fi
