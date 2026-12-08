@@ -152,7 +152,13 @@ chmod +x gradlew
 ./gradlew clean build
 ```
 
-sudo cp habits.env.example /etc/default/habits
+Runtime configuration (DB password, port) is **not** kept on the machine by hand. The API imports
+`/opt/Home.Configuration/ProductivityTools.Habits.Api.properties`, which the deploy workflow syncs from the
+private `Home.Configuration` repo (same pattern as Journal). To run the jar locally against that config:
+
+```
+HOME_CONFIGURATION_DIR=~/github/Home.Configuration java -jar habits.api-0.0.1-SNAPSHOT.jar
+```
 
 enable jenkins tu run command without sudo
 ```

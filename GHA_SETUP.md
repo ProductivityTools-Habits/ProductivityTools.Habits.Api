@@ -25,10 +25,24 @@ gha-runner ALL=(ALL) NOPASSWD: /usr/bin/systemctl stop habits, /usr/bin/systemct
 ```
 *Note: Adjust the username (`gha-runner`) and paths if they differ on your server.*
 
-### 3. Environment Variables
+### 3. Runtime configuration (Home.Configuration)
 
-The application service (`habits.service`) configuration points to `/etc/default/habits` for environment variables. Ensure this file exists on the server and contains:
-- `SPRING_DATASOURCE_PASSWORD`
-- `SERVER_PORT`
+Secrets are not created on the server by hand. The workflow checks out the private
+`Home-Repositories/Home.Configuration` repo (using `secrets.PAT_TOKEN`) and syncs it to
+`/opt/Home.Configuration` (owner `root:homeconfig`, mode 750/640). The API imports
+`/opt/Home.Configuration/ProductivityTools.Habits.Api.properties` via `spring.config.import`:
 
-See [habits.env.example](file:///deploy/habits.env.example) for reference.
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/habits
+spring.datasource.username=postgres
+spring.datasource.password=...
+server.port=9003
+```
+
+`springuser` (the service account from `deploy/habits.service`) is added to the `homeconfig` group so it can read the file.
+`GET /debug/config` shows which file was loaded (no secrets).
+
+### 4. Sudo rules the runner needs
+
+The deploy steps use `sudo` for: `systemctl`, `rsync`/`mkdir`/`chown`/`chmod`/`find` under `/opt`, `groupadd`, `useradd`, `usermod`, `cp`, `cmp`, `sed`, `journalctl`.
+Simplest: `gha-runner ALL=(ALL) NOPASSWD: ALL` in `/etc/sudoers.d/gha-runner` (home server, single user).
