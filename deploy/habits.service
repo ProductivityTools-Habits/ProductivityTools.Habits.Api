@@ -4,11 +4,12 @@ After=network.target postgresql.service
 
 [Service]
 Type=simple
-# __USER__ is replaced by the deploy workflow with the runner's user, so the app can read
-# ~/github/Home.Configuration/ProductivityTools.Habits.Api.properties (DB password, port).
+# __USER__ is replaced by the deploy workflow with the runner's user (owner of /opt/Home.Configuration).
 User=__USER__
 Group=__USER__
 WorkingDirectory=/opt/PT.Habits
+# DB password, port etc. come from the fresh copy of the Home.Configuration repo made at deploy time.
+Environment=HOME_CONFIGURATION_DIR=/opt/Home.Configuration
 ExecStart=/usr/bin/java -jar /opt/PT.Habits/habits.api-0.0.1-SNAPSHOT.jar
 Restart=on-failure
 RestartSec=5

@@ -152,8 +152,9 @@ chmod +x gradlew
 ./gradlew clean build
 ```
 
-Runtime configuration (DB password, port) comes from `~/github/Home.Configuration/ProductivityTools.Habits.Api.properties`
-(local clone of the private Home.Configuration repo, same as Journal). If the file exists the app just works:
+Runtime configuration (DB password, port) is `ProductivityTools.Habits.Api.properties` from the private Home.Configuration repo
+(same as Journal). On servers the deploy copies the repo to `/opt/Home.Configuration`; locally the app looks in
+`~/github/Home.Configuration`, so with that clone present it just works:
 
 ```
 java -jar habits.api-0.0.1-SNAPSHOT.jar

@@ -41,30 +41,40 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    # Runtime configuration (DB password, port) is read by the app from
-    # ~/github/Home.Configuration/ProductivityTools.Habits.Api.properties (private repo, cloned
-    # once per machine - like Journal). Here we only refresh that clone.
-    - name: Update ~/github/Home.Configuration
-      env:
-        GH_PAT: ${{ secrets.PAT_TOKEN }}
+    # Runtime configuration (DB password, port) lives in the private Home.Configuration repo (like Journal).
+    # Every deploy makes a fresh copy of it in /opt/Home.Configuration; the app imports
+    # /opt/Home.Configuration/ProductivityTools.Habits.Api.properties from there.
+    - name: Checkout Home.Configuration
+      uses: actions/checkout@v4
+      with:
+        repository: Home-Repositories/Home.Configuration
+        token: ${{ secrets.PAT_TOKEN }}
+        path: home-configuration
+
+    - name: Fresh copy of Home.Configuration to /opt/Home.Configuration
       run: |
         set -euo pipefail
-        DIR="$HOME/github/Home.Configuration"
-        if [ -d "$DIR/.git" ]; then
-          # Existing clone (your own remote/credentials): just fast-forward, don't fail the deploy if offline.
-          git -C "$DIR" pull --ff-only || echo "::warning::git pull in $DIR failed - using the local copy as is"
-        else
-          echo "No clone at $DIR - cloning Home.Configuration"
-          mkdir -p "$HOME/github"
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_PAT" | base64 -w0)" \
-            clone --quiet https://github.com/Home-Repositories/Home.Configuration.git "$DIR"
-        fi
-        CFG="$DIR/ProductivityTools.Habits.Api.properties"
-        if [ ! -f "$CFG" ]; then
-          echo "::error::$CFG not found - add ProductivityTools.Habits.Api.properties to Home.Configuration and pull it on $(hostname)."
+        if ! sudo -n true 2>/dev/null; then
+          echo "::error::$(whoami) on $(hostname) cannot sudo without a password. Add to /etc/sudoers.d/gha-runner:  $(whoami) ALL=(ALL) NOPASSWD: ALL"
           exit 1
         fi
-        echo "Config: $CFG"
+        TARGET=/opt/Home.Configuration
+        sudo rm -rf "$TARGET.new"
+        mkdir -p "$TARGET.new" 2>/dev/null || sudo install -d -o "$(whoami)" -g "$(id -gn)" "$TARGET.new"
+        cp -a home-configuration/. "$TARGET.new"/
+        rm -rf "$TARGET.new/.git"
+        chmod -R u=rwX,go= "$TARGET.new"       # only the service user (same as runner) can read secrets
+        sudo rm -rf "$TARGET.old"
+        if [ -d "$TARGET" ]; then sudo mv "$TARGET" "$TARGET.old"; fi
+        sudo mv "$TARGET.new" "$TARGET"
+        sudo rm -rf "$TARGET.old"
+        CFG="$TARGET/ProductivityTools.Habits.Api.properties"
+        if [ ! -f "$CFG" ]; then
+          echo "::error::$CFG not found - add ProductivityTools.Habits.Api.properties to the Home.Configuration repo."
+          exit 1
+        fi
+        echo "Config: $CFG ($(wc -l < "$CFG") lines)"
+        rm -rf home-configuration
 
     # Identify user running the workflow (similar to 'Identify User' stage in Jenkinsfile)
     - name: Identify User
@@ -108,7 +118,7 @@ jobs:
         sudo cp "$JAR" /opt/PT.Habits/
 
     # Always (re)install the systemd unit from the repo so every machine runs the same definition.
-    # The service runs as the runner's user so it can read ~/github/Home.Configuration.
+    # The service runs as the runner's user (owner of /opt/Home.Configuration).
     - name: Install systemd service
       run: |
         set -euo pipefail
@@ -127,7 +137,7 @@ jobs:
         sudo systemctl start habits
         sleep 8
         sudo systemctl is-active habits || { sudo systemctl status habits --no-pager; sudo journalctl -u habits -n 50 --no-pager; exit 1; }
-        PORT="$(sed -n 's/^server\.port=//p' "$HOME/github/Home.Configuration/ProductivityTools.Habits.Api.properties" | tr -d '[:space:]' | tail -1)"
+        PORT="$(sed -n 's/^server\.port=//p' /opt/Home.Configuration/ProductivityTools.Habits.Api.properties | tr -d '[:space:]' | tail -1)"
         for i in $(seq 1 15); do
           if curl -fsS --max-time 3 "http://localhost:${PORT:-8080}/debug/config"; then echo; exit 0; fi
           sleep 3
