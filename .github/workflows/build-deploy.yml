@@ -131,6 +131,41 @@ jobs:
         fi
         sudo systemctl enable habits
 
+    # Make sure the local PostgreSQL has the database/user the app expects (values come from
+    # /opt/Home.Configuration/ProductivityTools.Habits.Api.properties). Idempotent; Flyway creates the tables.
+    - name: Ensure PostgreSQL database
+      run: |
+        set -euo pipefail
+        CFG=/opt/Home.Configuration/ProductivityTools.Habits.Api.properties
+        prop() { sed -n "s/^$1=//p" "$CFG" | tail -1 | sed 's/[[:space:]]*$//'; }
+        DB_URL="$(prop 'spring\.datasource\.url')"
+        DB_USER="$(prop 'spring\.datasource\.username')"
+        DB_PASS="$(prop 'spring\.datasource\.password')"
+        DB_NAME="${DB_URL##*/}"; DB_NAME="${DB_NAME%%\?*}"
+        DB_HOST="$(echo "$DB_URL" | sed -n 's#jdbc:postgresql://\([^:/]*\).*#\1#p')"
+        if [ "$DB_HOST" != "localhost" ] && [ "$DB_HOST" != "127.0.0.1" ]; then
+          echo "Database host is $DB_HOST (not local) - skipping local PostgreSQL setup"; exit 0
+        fi
+        if ! command -v psql >/dev/null; then
+          echo "Installing PostgreSQL"
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql
+        fi
+        sudo systemctl enable --now postgresql
+        # user + password
+        if [ "$(sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'")" = "1" ]; then
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER USER \"${DB_USER}\" WITH PASSWORD '$(printf %s "$DB_PASS" | sed "s/'/''/g")';" >/dev/null
+        else
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE USER \"${DB_USER}\" WITH PASSWORD '$(printf %s "$DB_PASS" | sed "s/'/''/g")';" >/dev/null
+        fi
+        # database
+        if [ "$(sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'")" = "1" ]; then
+          echo "Database ${DB_NAME} exists"
+        else
+          echo "Creating database ${DB_NAME}"
+          sudo -u postgres createdb -O "${DB_USER}" "${DB_NAME}"
+        fi
+        echo "PostgreSQL ready: db=${DB_NAME} user=${DB_USER}"
+
     - name: Start application
       run: |
         echo "Starting application"
