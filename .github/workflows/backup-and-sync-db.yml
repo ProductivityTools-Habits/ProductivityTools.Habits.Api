@@ -34,8 +34,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRIMARY_HOST: 'CHANGE-ME-primary-runner-name'
-  SECONDARY_HOST: 'CHANGE-ME-secondary-runner-name'
+  PRIMARY_HOST: 'T460Ubuntu1'
+  SECONDARY_HOST: '2026-11-m910q-u'
   GCS_BUCKET: 'pwujczyk-pt-db-backup'
   GCS_OBJECT: 'pthabits.sql.gz'
   DB_NAME: 'habits'
